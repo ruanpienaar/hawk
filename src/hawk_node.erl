@@ -154,6 +154,16 @@ handle_event(
     {next_state, connected, Data#{connected => true}};
 handle_event(
         info,
+        {nodeup, Node},
+        _,
+        Data
+    ) ->
+        % Node already up
+    ?LOG_NOTICE(#{data => Data}),
+    true = ets:insert(hawk_nodes, {Node, true}),
+    keep_state_and_data;
+handle_event(
+        info,
         {nodedown, Node},
         connected,
         #{

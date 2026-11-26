@@ -188,7 +188,8 @@ handle_event(
     ) ->
     ?LOG_NOTICE(#{data => Data}),
     true = erlang:set_cookie(Node, Cookie),
-    case lists:member(Node, nodes(connected)) or net_kernel:connect_node(Node) of
+    AlreadyConnected = lists:member(Node, nodes(connected)),
+    case net_kernel:connect_node(Node) of
         true ->
             % ok = hawk_node_mon:add_node(hawk_nodes_sup:id(Node), self()),
             Data2 = Data#{
@@ -197,7 +198,12 @@ handle_event(
                 connected => true
             },
             % {next_state, connected, Data2};
-            {keep_state, Data2};
+            case AlreadyConnected of
+                true ->
+                    {next_state, connected, Data#{connected => true}};
+                false ->
+                    {keep_state, Data2}
+            end;
         false ->
             NextBackoffWait = next_backoff(BackoffType, BackoffWait),
             Data2 = Data#{

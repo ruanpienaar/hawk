@@ -188,7 +188,7 @@ handle_event(
     ) ->
     ?LOG_NOTICE(#{data => Data}),
     true = erlang:set_cookie(Node, Cookie),
-    case list:member(Node, nodes(connected)) or net_kernel:connect_node(Node) of
+    case lists:member(Node, nodes(connected)) or net_kernel:connect_node(Node) of
         true ->
             % ok = hawk_node_mon:add_node(hawk_nodes_sup:id(Node), self()),
             Data2 = Data#{

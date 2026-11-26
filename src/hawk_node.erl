@@ -37,13 +37,13 @@ add_connect_callback(Node, {Name, ConnectCallback}) ->
     gen_statem:call(hawk_nodes_sup:id(Node), {add_connect_callback, {Name, ConnectCallback}}).
 
 add_disconnect_callback(Node, {Name, DisconnectCallback}) ->
-    gen_statem:call(hawk_ndoes_sup:id(Node), {add_disconnect_callback, {Name, DisconnectCallback}}).
+    gen_statem:call(hawk_nodes_sup:id(Node), {add_disconnect_callback, {Name, DisconnectCallback}}).
 
 remove_connect_callback(Node, Name) ->
-    gen_statem:call(hawk_ndoes_sup:id(Node), {remove_connect_callback, Name}).
+    gen_statem:call(hawk_nodes_sup:id(Node), {remove_connect_callback, Name}).
 
 remove_disconnect_callback(Node, Name) ->
-    gen_statem:call(hawk_ndoes_sup:id(Node), {remove_disconnect_callback, Name}).
+    gen_statem:call(hawk_nodes_sup:id(Node), {remove_disconnect_callback, Name}).
 
 is_node_started(Node) ->
     case whereis(hawk_nodes_sup:id(Node)) of
@@ -188,7 +188,7 @@ handle_event(
     ) ->
     ?LOG_NOTICE(#{data => Data}),
     true = erlang:set_cookie(Node, Cookie),
-    case net_kernel:connect_node(Node) of
+    case list:member(Node, nodes(connected)) or net_kernel:connect_node(Node) of
         true ->
             % ok = hawk_node_mon:add_node(hawk_nodes_sup:id(Node), self()),
             Data2 = Data#{
